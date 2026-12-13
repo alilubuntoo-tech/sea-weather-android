@@ -8,9 +8,8 @@
 <meta name="apple-mobile-web-app-title" content="Sea Weather">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#0b5ea8">
-<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="manifest" href="manifest.json">
-<title>Sea Weather</title>
+<title>Sea Weather Android</title>
 <style>
   :root { --bg:#eaf4fb; --card:rgba(255,255,255,.86); --text:#12303f; --muted:#5d7a8a; --accent:#0b5ea8; }
   @media (prefers-color-scheme: dark) {
@@ -58,157 +57,485 @@
   .ct input { width:22px; height:22px; }
   .ow { padding:8px 0; border-bottom:1px solid rgba(127,127,127,.25); font-size:.92rem; line-height:1.4; }
   .ow b { font-weight:600; }
+  .top { display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:12px; }
+  .top h1 { margin:0; }
+  #lang { flex:0 0 auto; font-size:.9rem; padding:8px; }
+  .warn { margin-bottom:10px; border-left:8px solid #fb8c00; }
+  .warn .w { padding:6px 0; border-bottom:1px solid rgba(127,127,127,.25); }
+  .warn .w:last-of-type { border-bottom:0; }
+  .warn a, #jelly a { color:var(--accent); }
+  #remind { display:none; margin-top:10px; padding:10px; border-radius:12px; background:#fb8c00; color:#fff; font-weight:600; }
+  #remind .sub { color:#fff; }
+  [dir=rtl] .safe { border-left:0; border-right:8px solid var(--muted); }
+  [dir=rtl] .warn { border-left:0; border-right:8px solid #fb8c00; }
+  #beachInfo { font-size:.8rem; }
 </style>
 </head>
 <body>
-<h1>🌊 Sea Weather</h1>
+<div class="top"><h1>🌊 Sea Weather</h1>
+  <select id="lang" aria-label="Language"></select></div>
 <div class="bar">
   <select id="place"></select>
-  <button id="refresh">Refresh</button>
+  <button id="refresh" data-t="refresh">Refresh</button>
+</div>
+
+<div class="card warn" id="ims">
+  <div class="label" data-t="imsTitle"></div>
+  <div id="imsList" class="sub"></div>
+  <div class="sub"><a id="imsLink" target="_blank" rel="noopener" data-t="imsMore"></a></div>
 </div>
 
 <div class="card safe" id="cond">
-  <div class="label">Conditions for</div>
+  <div class="label" data-t="condFor"></div>
   <div class="seg" id="actBtns">
-    <button>Swimming</button><button>Windsurfing</button><button>SUP</button>
+    <button data-t="swim"></button><button data-t="windsurf"></button><button data-t="sup"></button>
   </div>
   <div class="value" id="condText">–</div>
   <div class="sub" id="condSub"></div>
+  <div class="sub" id="beachInfo"></div>
+</div>
+
+<div class="card" id="jelly" style="margin-bottom:10px">
+  <div class="label" data-t="jTitle"></div>
+  <div class="sub" id="jText"></div>
+  <div class="sub"><a href="https://www.meduzot.co.il/" target="_blank" rel="noopener" data-t="jMap"></a></div>
+  <div class="sub" data-t="jNote" style="font-size:.75rem;opacity:.85"></div>
 </div>
 
 <div class="card" id="stTimer">
-  <div class="label">Safety timer</div>
-  <div class="value" id="stState">Off</div>
-  <div class="sub" id="stSub">Press the button when you enter the sea.</div>
+  <div class="label" data-t="safetyTimer"></div>
+  <div class="value" id="stState">–</div>
+  <div class="sub" id="stSub"></div>
+  <div id="remind"><div id="remindT"></div><div class="sub" id="remindS"></div></div>
   <div class="row">
     <select id="stDur">
-      <option value="15">15 min (test)</option>
-      <option value="60">1 hour</option>
-      <option value="120">2 hours</option>
-      <option value="180" selected>3 hours</option>
-      <option value="240">4 hours</option>
+      <option value="15" data-t="d15"></option>
+      <option value="60" data-t="d60"></option>
+      <option value="120" data-t="d120"></option>
+      <option value="180" data-t="d180" selected></option>
+      <option value="240" data-t="d240"></option>
     </select>
-    <button id="stStart">I'm entering the sea</button>
+    <button id="stStart" data-t="start"></button>
   </div>
   <div class="row">
-    <button class="ghost" id="stExtend">+30 min</button>
-    <button id="stStop">I'm out ✔</button>
+    <button class="ghost" id="stExtend" data-t="extend"></button>
+    <button id="stStop" data-t="stop"></button>
   </div>
-  <div class="sub" style="margin-top:10px"><a href="#" id="stSetup" style="color:var(--accent)">Server settings</a>
-    &nbsp;·&nbsp; <a href="#" id="ctToggle" style="color:var(--accent)">Contacts</a></div>
+  <div class="sub" style="margin-top:10px"><a href="#" id="stSetup" style="color:var(--accent)" data-t="serverSettings"></a>
+    &nbsp;·&nbsp; <a href="#" id="ctToggle" style="color:var(--accent)" data-t="contacts"></a></div>
   <div id="ctPanel" style="display:none;margin-top:12px">
-    <div class="label">Emergency contacts (Telegram)</div>
-    <div class="sub">1. Share <b>your</b> bot link. Each contact opens it and presses <b>Start</b>.<br>
-      2. Tap <b>Find contacts</b>, tick who should get alerts, and tap <b>Save</b>.</div>
+    <div class="label" data-t="meTitle"></div>
+    <div class="sub" data-h="meHelp"></div>
+    <div class="row"><button class="ghost" id="meLink" data-t="meBtn"></button></div>
+    <div class="sub" id="meMsg"></div>
+    <div class="label" style="margin-top:14px" data-t="ctTitle"></div>
+    <div class="sub" data-h="ctHelp"></div>
     <div class="sub" id="ctLink" style="margin-top:6px;word-break:break-all"></div>
     <div class="row">
-      <button class="ghost" id="ctShare">Share bot link</button>
-      <button class="ghost" id="ctFind">Find contacts</button>
+      <button class="ghost" id="ctShare" data-t="ctShare"></button>
+      <button class="ghost" id="ctFind" data-t="ctFind"></button>
     </div>
     <div id="ctList" style="margin-top:10px"></div>
-    <div class="row"><button id="ctSave" style="display:none">Save contacts</button></div>
+    <div class="row"><button id="ctSave" style="display:none" data-t="ctSave"></button></div>
     <div class="sub" id="ctMsg"></div>
   </div>
-  <div class="sub" id="stPrivacy" style="margin-top:12px;opacity:.85">🔒 Privacy: when you use the safety timer, your name, the beach, your phone's location and your chosen emergency contacts are stored on the app owner's server for 30 days and are visible to the app owner. They are used only to send safety alerts.</div>
+  <div class="sub" id="stPrivacy" style="margin-top:12px;opacity:.85" data-t="privacy"></div>
 </div>
 
-<div class="grid">
-  <div class="card"><div class="label">Air temperature</div><div class="value" id="temp">–</div></div>
-  <div class="card"><div class="label">Humidity</div><div class="value" id="hum">–</div></div>
-  <div class="card"><div class="label">Water temperature</div><div class="value" id="sea">–</div></div>
-  <div class="card"><div class="label">Wave height</div><div class="value" id="wave">–</div><div class="sub" id="waveSub"></div></div>
-  <div class="card wide"><div class="label">Wind</div><div class="value" id="wind">–</div><div class="sub" id="windSub"></div></div>
-  <div class="card wide"><div class="label">Sky</div><div class="value" id="sky">–</div><div class="sub" id="skySub"></div></div>
+<div class="grid" style="margin-top:10px">
+  <div class="card"><div class="label" data-t="airTemp"></div><div class="value" id="temp">–</div></div>
+  <div class="card"><div class="label" data-t="humidity"></div><div class="value" id="hum">–</div></div>
+  <div class="card"><div class="label" data-t="waterTemp"></div><div class="value" id="sea">–</div></div>
+  <div class="card"><div class="label" data-t="waveHeight"></div><div class="value" id="wave">–</div><div class="sub" id="waveSub"></div></div>
+  <div class="card wide"><div class="label" data-t="windL"></div><div class="value" id="wind">–</div><div class="sub" id="windSub"></div></div>
+  <div class="card wide"><div class="label" data-t="sky"></div><div class="value" id="sky">–</div><div class="sub" id="skySub"></div></div>
 </div>
-<h2>Next 12 hours</h2>
+<h2 data-t="next12"></h2>
 <div class="hours" id="hours"></div>
-<div class="note">These indicators are only rough estimates (offshore wind direction is approximate). Always follow lifeguards and beach flags.</div>
+<div class="note" data-t="note"></div>
 <div id="status"></div>
 
 <div class="card" id="feedback" style="margin-top:14px">
-  <div class="label">What should be added?</div>
+  <div class="label" data-t="fbTitle"></div>
   <div class="row">
-    <input id="fbText" type="text" maxlength="100" placeholder="Your idea (up to 100 characters)" autocomplete="off">
-    <button id="fbSend">Send</button>
+    <input id="fbText" type="text" maxlength="100" autocomplete="off">
+    <button id="fbSend" data-t="send"></button>
   </div>
   <div class="sub" id="fbSub">0 / 100</div>
 </div>
 
-<div class="sub" style="text-align:center;margin:18px 0 6px"><a href="#" id="owToggle" style="color:var(--muted)">Owner log</a></div>
+<div class="sub" style="text-align:center;margin:18px 0 6px"><a href="#" id="owToggle" style="color:var(--muted)" data-t="owToggle"></a></div>
 <div class="card" id="owPanel" style="display:none">
-  <div class="label">Owner log (last 30 days)</div>
-  <div class="row"><button class="ghost" id="owRefresh">Refresh</button><button class="ghost" id="owForget">Forget owner key</button></div>
+  <div class="label" data-t="owTitle"></div>
+  <div class="row"><button class="ghost" id="owRefresh" data-t="refresh"></button><button class="ghost" id="owForget" data-t="owForget"></button></div>
   <div class="sub" id="owMsg"></div>
-  <div class="label" style="margin-top:12px">Running timers</div>
+  <div class="label" style="margin-top:12px" data-t="owRunning"></div>
   <div id="owTimers" class="sub"></div>
-  <div class="label" style="margin-top:12px">History</div>
+  <div class="label" style="margin-top:12px" data-t="owHistory"></div>
   <div id="owLog"></div>
 </div>
 
 <script>
-// name: [land lat, land lon, sea lat, sea lon]  (waves are measured just offshore)
-const PLACES = {
-  "Nahariya": [33.005, 35.093, 33.005, 35.030],
-  "Akko":     [32.920, 35.070, 32.930, 35.000],
-  "Haifa":    [32.820, 34.970, 32.840, 34.900],
-  "Atlit":    [32.690, 34.940, 32.690, 34.880],
-  "Hof Dor":  [32.615, 34.915, 32.615, 34.850],
-  "Caesarea": [32.500, 34.890, 32.500, 34.820],
-  "Netanya":  [32.335, 34.850, 32.335, 34.780],
-  "Tel Aviv": [32.080, 34.765, 32.080, 34.700],
-  "Ashkelon": [31.665, 34.550, 31.665, 34.480]
+if ("serviceWorker" in navigator) { navigator.serviceWorker.register("sw.js").catch(() => {}); }
+const BEACHES = [
+  ["med_n", "Betzet", "בצת", "بتسيت", "Бецет", 33.065, 35.104, 33.065, 35.032, 270, "Y??"],
+  ["med_n", "Galei Galil", "גלי גליל", "غلي غليل", "Галей-Галиль", 33.017, 35.091, 33.017, 35.019, 270, "Y??"],
+  ["med_n", "Sokolov", "סוקולוב", "سوكولوف", "Соколов", 33.0, 35.088, 33.0, 35.016, 270, "Y??"],
+  ["med_n", "Akko – Mifalim", "עכו – מפעלים", "عكا – المصانع", "Акко – Мифалим", 32.905, 35.08, 32.921, 35.011, 285, "YY?"],
+  ["med_n", "Kiryat Yam", "קריית ים", "كريات يام", "Кирьят-Ям", 32.853, 35.062, 32.878, 34.997, 295, "?Y?"],
+  ["med_n", "Kiryat Haim", "קריית חיים", "كريات حاييم", "Кирьят-Хаим", 32.836, 35.052, 32.866, 34.99, 300, "?Y?"],
+  ["med_n", "Bat Galim", "בת גלים", "بات غاليم", "Бат-Галим", 32.834, 34.979, 32.892, 34.961, 345, "YY?"],
+  ["med_n", "Backdoor", "בקדור", "باكدور", "Бэкдор", 32.826, 34.958, 32.842, 34.889, 285, "Y?-"],
+  ["med_n", "Dado–Zamir", "דדו–זמיר", "دادو–زامير", "Дадо–Замир", 32.806, 34.955, 32.806, 34.884, 270, "Y?Y"],
+  ["med_n", "Students Beach", "חוף הסטודנטים", "شاطئ الطلاب", "Студенческий пляж", 32.79, 34.956, 32.79, 34.885, 270, "YY?"],
+  ["carmel", "Atlit", "עתלית", "عتليت", "Атлит", 32.7, 34.935, 32.705, 34.864, 275, "Y??"],
+  ["carmel", "Neve Yam", "נווה ים", "نفيه يام", "Нве-Ям", 32.676, 34.925, 32.681, 34.854, 275, "?Y?"],
+  ["carmel", "Habonim", "הבונים", "هبونيم", "Габоним", 32.64, 34.92, 32.645, 34.849, 275, "?Y?"],
+  ["carmel", "Dor", "דור", "دور (الطنطورة)", "Дор", 32.612, 34.915, 32.617, 34.844, 275, "?Y?"],
+  ["carmel", "Ma'agan Michael", "מעגן מיכאל", "معغان ميخائيل", "Мааган-Михаэль", 32.56, 34.905, 32.57, 34.835, 280, "?Y?"],
+  ["carmel", "Jisr az-Zarqa", "ג'סר א-זרקא", "جسر الزرقاء", "Джиср-эз-Зарка", 32.538, 34.9, 32.548, 34.83, 280, "Y??"],
+  ["carmel", "Caesarea Aqueduct", "חוף האקוודוקט", "قيسارية – القناة", "Кейсария – Акведук", 32.508, 34.893, 32.518, 34.823, 280, "Y??"],
+  ["carmel", "Sdot Yam", "שדות ים", "سدوت يام", "Сдот-Ям", 32.49, 34.886, 32.5, 34.816, 280, "YYY"],
+  ["carmel", "Givat Olga", "גבעת אולגה", "جفعات أولغا", "Гиват-Ольга", 32.44, 34.868, 32.45, 34.798, 280, "Y??"],
+  ["carmel", "Kfar Hayam", "כפר הים", "كفار هيام", "Кфар-а-Ям", 32.42, 34.866, 32.43, 34.796, 280, "Y??"],
+  ["sharon", "Mikhmoret", "מכמורת", "مخمورت", "Михморет", 32.405, 34.866, 32.415, 34.796, 280, "Y?Y"],
+  ["sharon", "Beit Yanai", "בית ינאי", "بيت يناي", "Бейт-Янай", 32.382, 34.862, 32.392, 34.792, 280, "YY?"],
+  ["sharon", "Neurim", "נעורים", "نعوريم", "Неурим", 32.36, 34.856, 32.37, 34.786, 280, "Y??"],
+  ["sharon", "Sironit", "סירונית", "سيرونيت", "Сиронит", 32.33, 34.85, 32.34, 34.78, 280, "Y??"],
+  ["sharon", "Argaman", "ארגמן", "أرغمان", "Аргаман", 32.31, 34.845, 32.32, 34.775, 280, "Y??"],
+  ["sharon", "Poleg", "פולג", "بوليغ", "Полег", 32.275, 34.832, 32.291, 34.763, 285, "YY?"],
+  ["sharon", "Sidna Ali", "סידנא עלי", "سيدنا علي", "Сидна-Али", 32.19, 34.805, 32.206, 34.737, 285, "Y??"],
+  ["sharon", "Zvulun", "זבולון", "زفولون", "Звулун", 32.168, 34.798, 32.184, 34.73, 285, "YY?"],
+  ["sharon", "Acadia", "אכדיה", "أكاديا", "Акадия", 32.157, 34.795, 32.173, 34.727, 285, "Y??"],
+  ["ta", "Tzuk North", "הצוק הצפוני", "تسوك الشمالي", "Цук-Северный", 32.125, 34.789, 32.141, 34.721, 285, "YY?"],
+  ["ta", "Hilton", "הילטון", "هيلتون", "Хилтон", 32.09, 34.771, 32.106, 34.703, 285, "YYY"],
+  ["ta", "Gordon", "גורדון", "غوردون", "Гордон", 32.083, 34.767, 32.099, 34.699, 285, "YYY"],
+  ["ta", "Dolphinarium", "דולפינריום", "دولفيناريوم", "Дельфинариум", 32.073, 34.762, 32.089, 34.694, 285, "Y??"],
+  ["ta", "Al Gal", "אל גל", "آل غال", "Аль-Галь", 32.05, 34.752, 32.066, 34.684, 285, "Y??"],
+  ["ta", "Tayo", "תאיו", "تايو", "Тайо", 32.02, 34.741, 32.036, 34.673, 285, "?Y?"],
+  ["ta", "Rishon LeZion Beach", "ראשון לציון", "شاطئ ريشون لتسيون", "Пляж Ришон-ле-Цион", 31.975, 34.731, 31.996, 34.665, 290, "Y??"],
+  ["ta", "Palmachim", "פלמחים", "بلماحيم", "Пальмахим", 31.93, 34.7, 31.955, 34.636, 295, "Y??"],
+  ["ta", "Hakshatot", "הקשתות", "هكشتوت (الأقواس)", "Хакшатот", 31.815, 34.64, 31.84, 34.576, 295, "YY?"],
+  ["ta", "Delila", "דלילה", "دليلة", "Делила", 31.675, 34.556, 31.705, 34.495, 300, "Y??"],
+  ["ta", "Zikim", "זיקים", "زيكيم", "Зиким", 31.61, 34.512, 31.64, 34.451, 300, "YY?"],
+  ["kin", "Ginosar", "גינוסר", "جينوسار", "Гиносар", 32.845, 35.523, null, null, 90, "-YY"],
+  ["kin", "Kfar Nahum – Gino", "כפר נחום – ג'ינו", "كفر ناحوم – جينو", "Кфар-Нахум – Джино", 32.879, 35.576, null, null, 170, "-Y?"],
+  ["kin", "Ma'agan", "מעגן", "معغان", "Мааган", 32.709, 35.6, null, null, 0, "-YY"],
+  ["kin", "Kursi", "כורסי", "كرسي", "Курси", 32.826, 35.65, null, null, 270, "-??"],
+  ["red", "Shahamon", "שחמון", "شحمون", "Шахамон", 29.553, 34.966, 29.524, 34.975, 165, "-Y?"],
+  ["red", "The Reef – Surf Center", "הריף", "الريف – مركز ركوب الأمواج", "Риф – серф-центр", 29.552, 34.957, 29.523, 34.966, 165, "-YY"]
+];
+
+// ---- Interface languages: English, Hebrew, Arabic, Russian ----
+const LANGS = { en: "English", he: "עברית", ar: "العربية", ru: "Русский" };
+const LOCALE = { en: "en-GB", he: "he-IL", ar: "ar-u-nu-latn", ru: "ru-RU" };
+const TXT = {
+en: {
+  refresh: "Refresh", condFor: "Conditions for", swim: "Swimming", windsurf: "Windsurfing", sup: "SUP",
+  notRec: "🔴 Not recommended", caution: "🟡 Use caution", noWave: "⚪ Wave data unavailable", good: "🟢 Good conditions",
+  tooDanger: "🔴 Too dangerous", littleWind: "⚪ Too little wind", lightWind: "🟡 Light wind",
+  goodWindOff: "🟡 Good wind, but offshore", goodWind: "🟢 Good wind", strong: "🟡 Strong – experienced only", calmSup: "🟢 Calm – great for SUP",
+  waves: "waves", wind: "wind", gusts: "gusts", kmh: "km/h", m: "m", na: "n/a",
+  drift: " · offshore wind: risk of drifting out to sea", imsNote: " · official IMS sea warning",
+  airTemp: "Air temperature", humidity: "Humidity", waterTemp: "Water temperature", waveHeight: "Wave height", windL: "Wind", sky: "Sky",
+  gustsUpTo: n => "Gusts up to " + n + " km/h", cloud: n => "Cloud cover " + n + " %", period: n => "period " + n + " s", from: d => "from " + d,
+  next12: "Next 12 hours", note: "These indicators are only rough estimates (offshore wind direction is approximate). Always follow lifeguards and beach flags.",
+  loading: "Loading…", updated: (b, t) => b + " · updated " + t, loadErr: "Could not load data. Check your internet connection.",
+  catalogue: "Beach catalogue:", surfF: "Surf", windF: "Wind", supF: "SUP", unverified: "(preliminary, not verified)", approx: "Beach location is approximate.",
+  regions: { med_n: "Northern Mediterranean coast", carmel: "Carmel & northern Sharon", sharon: "Sharon & Herzliya", ta: "Tel Aviv & southern coast", kin: "Kinneret (Sea of Galilee)", red: "Eilat – Red Sea" },
+  imsTitle: "Israel Meteorological Service warnings", imsLvl: { yellow: "🟡 Yellow warning", orange: "🟠 Orange warning", red: "🔴 Red warning", "": "⚠️ Warning" },
+  imsTypes: { "HIGH SEA SWIMMING DANGER": "Dangerous sea for swimming", "ROUGH SEA": "Rough sea", "HIGH WAVES": "High waves", "STRONG WINDS": "Strong winds", "THUNDERSTORMS": "Thunderstorms", "FLOODS": "Floods", "HEAVY RAIN": "Heavy rain", "HEAT": "Heat", "DUST": "Dust" },
+  imsNone: "✅ No IMS sea warnings for this area right now.", imsMore: "Official warnings (IMS) ›", imsNoServer: "Set up the server (Server settings) to see live IMS warnings here.", imsErr: "Could not load IMS warnings.",
+  jTitle: "Jellyfish", jHigh: "🪼 Jellyfish season (about June–August): swarms of stinging jellyfish are common on the Mediterranean coast. Check before you go in.",
+  jLow: "🪼 Jellyfish swarms are less common now, but single jellyfish can appear.", jMap: "Live reports map (Meduzot) ›", jNote: "The IMS does not publish jellyfish warnings; reports come from the public via the “Meduzot BaAm” project.",
+  safetyTimer: "Safety timer", off: "Off", pressEnter: "Press the button when you enter the sea.",
+  d15: "15 min (test)", d60: "1 hour", d120: "2 hours", d180: "3 hours", d240: "4 hours",
+  start: "I'm entering the sea", extend: "+30 min", stop: "I'm out ✔", serverSettings: "Server settings", contacts: "Contacts",
+  notStarted: "The timer was NOT started. Do not rely on it.", mayRun: "Could not reach the server. A timer may still be running.",
+  alertSent: "⚠️ Alert sent", alertSentSub: "Your contact was alerted. Press “I'm out” to tell them you are safe.",
+  alertAt: t => "Alert at " + t + " unless you press “I'm out”.", gettingLoc: "📍 Getting location…", gettingLocAcc: a => "📍 Getting location… ±" + a + " m",
+  allowLoc: "Allow location access if the phone asks. This takes up to 12 seconds.",
+  noGps: "⚠️ No GPS – alert will use the beach's general area. ", exact: a => "📍 Exact spot saved (±" + a + " m). ",
+  rough: a => "⚠️ Location is rough (±" + a + " m) – turn on Precise Location or step outside, then press start again. ",
+  enterName: "Please enter your name first",
+  remindTitle: "⏰ 5 minutes left!", remindSub: "If you are out of the water press “I'm out”, or “+30 min” to extend. Otherwise your contacts will be alerted.",
+  privacy: "🔒 Privacy: when you use the safety timer, your name, the beach, your phone's location and your chosen emergency contacts are stored on the app owner's server for 30 days and are visible to the app owner. They are used only to send safety alerts and reminders.",
+  pName: "Your name (shown to your emergency contacts in alerts):", pUrl: "Safety server address (https://….workers.dev):", pKey: "Access key:", pOwner: "Owner key:",
+  notSetUp: "Not set up yet", wrongKey: "Wrong access key", serverErr: n => "Server error " + n,
+  ctTitle: "Emergency contacts (Telegram)", ctHelp: "1. Share <b>your</b> bot link. Each contact opens it and presses <b>Start</b>.<br>2. Tap <b>Find contacts</b>, tick who should get alerts, and tap <b>Save</b>.",
+  ctShare: "Share bot link", ctFind: "Find contacts", ctSave: "Save contacts", yourLink: "Your personal bot link: ",
+  ctNone: "No contacts yet – share the bot link, ask them to press Start, then tap Find contacts again.",
+  ctFound: (n, t) => "🆕 Found " + n + " new contact(s). Tick them and tap Save. (checked " + t + ")",
+  ctNoNew: t => "No new contacts yet – ask them to open the bot link and press Start, then tap Find contacts again. (checked " + t + ")",
+  ctSaving: "Saving…", ctSaved: n => "✅ Saved. " + n + " contact(s) from the app will get alerts.", ctOnServer: " (set on server)", ctNew: " – new", ctContact: "Contact ",
+  ctFirst: "Tap Find contacts first to load the bot link.", shareText: u => "Please open this link in Telegram and press Start, so you get my sea safety alerts: " + u,
+  copied: "✅ Link copied – paste it to your contact.", sendThis: u => "Send this link to your contact: " + u,
+  meTitle: "Reminder to me (Telegram)", meHelp: "Get a Telegram message 5 minutes before the alert, even if the app is closed: tap the button, press <b>Start</b> in Telegram, come back and tap <b>Find contacts</b>.",
+  meBtn: "Link my Telegram", meLinked: n => "✅ Reminders go to your Telegram" + (n ? " (" + n + ")" : "") + ".", meNot: "Not linked yet.",
+  fbTitle: "What should be added?", fbPh: "Your idea (up to 100 characters)", send: "Send", fbEmpty: "Please write something first.", fbSending: "Sending…",
+  fbOk: "✅ Thank you! Your idea was sent.", fbErr: "❌ Could not send right now. Please try again later.",
+  owToggle: "Owner log", owTitle: "Owner log (last 30 days)", owForget: "Forget owner key", owRunning: "Running timers", owHistory: "History", owNone: "None right now.",
+  owAlertAt: t => ", alert at " + t, owForgot: "Owner key removed from this phone.", owEvents: (n, d) => n + " event(s). Entries are deleted automatically after " + d + " days.",
+  wrongOwner: "Wrong owner key", setupFirst: "Set up the server first (Server settings)", alertTime: "alert time ", contactsW: "contacts: ", map: " 📍 map",
+  ev: { start: "🌊 Entered the sea", extend: "➕ Extended", stop: "✅ Out (no alert)", alert: "⚠️ ALERT sent", "safe-after-alert": "✅ Safe after alert", contacts: "👥 Contacts changed", remind: "⏰ Reminder" },
+  min: "min",
+  codes: {0:"Clear sky",1:"Mostly clear",2:"Partly cloudy",3:"Overcast",45:"Fog",48:"Rime fog",51:"Light drizzle",53:"Drizzle",55:"Heavy drizzle",61:"Light rain",63:"Rain",65:"Heavy rain",80:"Rain showers",81:"Rain showers",82:"Violent showers",95:"Thunderstorm",96:"Thunderstorm, hail",99:"Severe thunderstorm"},
+  unknown: "Unknown"
+},
+he: {
+  refresh: "רענון", condFor: "תנאים עבור", swim: "שחייה", windsurf: "גלישת רוח", sup: "סאפ",
+  notRec: "🔴 לא מומלץ", caution: "🟡 נדרשת זהירות", noWave: "⚪ אין נתוני גלים", good: "🟢 תנאים טובים",
+  tooDanger: "🔴 מסוכן מדי", littleWind: "⚪ מעט מדי רוח", lightWind: "🟡 רוח חלשה",
+  goodWindOff: "🟡 רוח טובה, אבל מהיבשה לים", goodWind: "🟢 רוח טובה", strong: "🟡 חזקה – למנוסים בלבד", calmSup: "🟢 רגוע – מצוין לסאפ",
+  waves: "גלים", wind: "רוח", gusts: "משבים", kmh: "קמ״ש", m: "מ׳", na: "אין נתון",
+  drift: " · רוח מהיבשה: סכנת היסחפות לים", imsNote: " · אזהרת ים רשמית של השירות המטאורולוגי",
+  airTemp: "טמפרטורת אוויר", humidity: "לחות", waterTemp: "טמפרטורת מים", waveHeight: "גובה גלים", windL: "רוח", sky: "שמיים",
+  gustsUpTo: n => "משבים עד " + n + " קמ״ש", cloud: n => "עננות " + n + "%", period: n => "מחזור " + n + " שנ׳", from: d => "מכיוון " + d,
+  next12: "12 השעות הקרובות", note: "המדדים הם הערכה גסה בלבד (כיוון הרוח מהיבשה משוער). הקפידו תמיד על הוראות המצילים ועל הדגלים בחוף.",
+  loading: "טוען…", updated: (b, t) => b + " · עודכן " + t, loadErr: "לא ניתן לטעון נתונים. בדקו את החיבור לאינטרנט.",
+  catalogue: "קטלוג החופים:", surfF: "גלישה", windF: "רוח", supF: "סאפ", unverified: "(ראשוני, לא מאומת)", approx: "מיקום החוף משוער.",
+  regions: { med_n: "חוף הים התיכון – צפון", carmel: "חוף הכרמל וצפון השרון", sharon: "השרון והרצליה", ta: "תל אביב והדרום", kin: "הכנרת", red: "אילת – ים סוף" },
+  imsTitle: "אזהרות השירות המטאורולוגי", imsLvl: { yellow: "🟡 אזהרה צהובה", orange: "🟠 אזהרה כתומה", red: "🔴 אזהרה אדומה", "": "⚠️ אזהרה" },
+  imsTypes: { "HIGH SEA SWIMMING DANGER": "ים מסוכן לרחצה", "ROUGH SEA": "ים סוער", "HIGH WAVES": "גלים גבוהים", "STRONG WINDS": "רוחות חזקות", "THUNDERSTORMS": "סופות רעמים", "FLOODS": "שיטפונות", "HEAVY RAIN": "גשם כבד", "HEAT": "חום", "DUST": "אובך" },
+  imsNone: "✅ אין כרגע אזהרות ים של השירות המטאורולוגי לאזור זה.", imsMore: "אזהרות רשמיות (השירות המטאורולוגי) ›", imsNoServer: "הגדירו את השרת (הגדרות שרת) כדי לראות כאן אזהרות בזמן אמת.", imsErr: "לא ניתן לטעון את האזהרות.",
+  jTitle: "מדוזות", jHigh: "🪼 עונת המדוזות (בערך יוני–אוגוסט): להקות מדוזות צורבות נפוצות בחופי הים התיכון. בדקו לפני הכניסה למים.",
+  jLow: "🪼 להקות מדוזות פחות נפוצות כעת, אך ייתכנו מדוזות בודדות.", jMap: "מפת דיווחים חיה (מדוזות בעם) ›", jNote: "השירות המטאורולוגי אינו מפרסם אזהרות מדוזות; הדיווחים מגיעים מהציבור דרך פרויקט „מדוזות בעם”.",
+  safetyTimer: "טיימר בטיחות", off: "כבוי", pressEnter: "לחצו על הכפתור כשאתם נכנסים לים.",
+  d15: "15 דק׳ (בדיקה)", d60: "שעה", d120: "שעתיים", d180: "3 שעות", d240: "4 שעות",
+  start: "אני נכנס/ת לים", extend: "\u2066+30\u2069 דק׳", stop: "יצאתי ✔", serverSettings: "הגדרות שרת", contacts: "אנשי קשר",
+  notStarted: "הטיימר לא הופעל. אל תסתמכו עליו.", mayRun: "אין חיבור לשרת. ייתכן שהטיימר עדיין פועל.",
+  alertSent: "⚠️ נשלחה התראה", alertSentSub: "איש הקשר שלך קיבל התראה. לחצו „יצאתי” כדי להודיע שאתם בסדר.",
+  alertAt: t => "התראה תישלח ב-" + t + " אלא אם תלחצו „יצאתי”.", gettingLoc: "📍 מאתר מיקום…", gettingLocAcc: a => "📍 מאתר מיקום… ±" + a + " מ׳",
+  allowLoc: "אשרו גישה למיקום אם הטלפון מבקש. זה לוקח עד 12 שניות.",
+  noGps: "⚠️ אין GPS – ההתראה תשתמש באזור החוף הכללי. ", exact: a => "📍 המיקום המדויק נשמר (±" + a + " מ׳). ",
+  rough: a => "⚠️ המיקום לא מדויק (±" + a + " מ׳) – הפעילו „מיקום מדויק” או צאו לשטח פתוח, ולחצו שוב על התחלה. ",
+  enterName: "נא להזין קודם את שמך",
+  remindTitle: "⏰ נותרו 5 דקות!", remindSub: "אם יצאת מהמים לחצ/י „יצאתי”, או „\u2066+30\u2069 דק׳” להארכה. אחרת אנשי הקשר שלך יקבלו התראה.",
+  privacy: "🔒 פרטיות: בעת שימוש בטיימר הבטיחות, שמך, החוף, מיקום הטלפון ואנשי הקשר שבחרת נשמרים בשרת של בעל האפליקציה למשך 30 יום וגלויים לו. הם משמשים רק לשליחת התראות ותזכורות בטיחות.",
+  pName: "שמך (יוצג לאנשי הקשר בהתראות):", pUrl: "כתובת שרת הבטיחות (https://….workers.dev):", pKey: "מפתח גישה:", pOwner: "מפתח בעלים:",
+  notSetUp: "עדיין לא הוגדר", wrongKey: "מפתח גישה שגוי", serverErr: n => "שגיאת שרת " + n,
+  ctTitle: "אנשי קשר לחירום (טלגרם)", ctHelp: "1. שתפו את קישור הבוט <b>שלכם</b>. כל איש קשר פותח אותו ולוחץ <b>Start</b>.<br>2. לחצו <b>חיפוש אנשי קשר</b>, סמנו מי יקבל התראות ולחצו <b>שמירה</b>.",
+  ctShare: "שיתוף קישור הבוט", ctFind: "חיפוש אנשי קשר", ctSave: "שמירת אנשי קשר", yourLink: "קישור הבוט האישי שלך: ",
+  ctNone: "אין עדיין אנשי קשר – שתפו את הקישור, בקשו מהם ללחוץ Start, ולחצו שוב על חיפוש אנשי קשר.",
+  ctFound: (n, t) => "🆕 נמצאו " + n + " אנשי קשר חדשים. סמנו אותם ולחצו שמירה. (נבדק " + t + ")",
+  ctNoNew: t => "אין עדיין אנשי קשר חדשים – בקשו מהם לפתוח את הקישור וללחוץ Start, ולחצו שוב על חיפוש. (נבדק " + t + ")",
+  ctSaving: "שומר…", ctSaved: n => "✅ נשמר. " + n + " אנשי קשר מהאפליקציה יקבלו התראות.", ctOnServer: " (מוגדר בשרת)", ctNew: " – חדש", ctContact: "איש קשר ",
+  ctFirst: "לחצו קודם על חיפוש אנשי קשר כדי לטעון את הקישור.", shareText: u => "בבקשה פתח/י את הקישור בטלגרם ולחצ/י Start, כדי לקבל ממני התראות בטיחות בים: " + u,
+  copied: "✅ הקישור הועתק – הדביקו אותו לאיש הקשר.", sendThis: u => "שלחו את הקישור הזה לאיש הקשר: " + u,
+  meTitle: "תזכורת אליי (טלגרם)", meHelp: "קבלו הודעת טלגרם 5 דקות לפני ההתראה, גם כשהאפליקציה סגורה: לחצו על הכפתור, לחצו <b>Start</b> בטלגרם, חזרו ולחצו <b>חיפוש אנשי קשר</b>.",
+  meBtn: "חיבור הטלגרם שלי", meLinked: n => "✅ התזכורות יישלחו לטלגרם שלך" + (n ? " (" + n + ")" : "") + ".", meNot: "עדיין לא מחובר.",
+  fbTitle: "מה כדאי להוסיף?", fbPh: "הרעיון שלך (עד 100 תווים)", send: "שליחה", fbEmpty: "נא לכתוב משהו קודם.", fbSending: "שולח…",
+  fbOk: "✅ תודה! הרעיון נשלח.", fbErr: "❌ לא ניתן לשלוח כרגע. נסו שוב מאוחר יותר.",
+  owToggle: "יומן בעלים", owTitle: "יומן בעלים (30 הימים האחרונים)", owForget: "מחיקת מפתח הבעלים", owRunning: "טיימרים פעילים", owHistory: "היסטוריה", owNone: "אין כרגע.",
+  owAlertAt: t => ", התראה ב-" + t, owForgot: "מפתח הבעלים נמחק מהטלפון.", owEvents: (n, d) => n + " אירועים. הרשומות נמחקות אוטומטית אחרי " + d + " ימים.",
+  wrongOwner: "מפתח בעלים שגוי", setupFirst: "הגדירו קודם את השרת (הגדרות שרת)", alertTime: "שעת התראה ", contactsW: "אנשי קשר: ", map: " 📍 מפה",
+  ev: { start: "🌊 נכנס/ה לים", extend: "➕ הארכה", stop: "✅ יצא/ה (ללא התראה)", alert: "⚠️ נשלחה התראה", "safe-after-alert": "✅ בסדר אחרי התראה", contacts: "👥 שינוי אנשי קשר", remind: "⏰ תזכורת" },
+  min: "דק׳",
+  codes: {0:"בהיר",1:"בהיר ברובו",2:"מעונן חלקית",3:"מעונן",45:"ערפל",48:"ערפל קפוא",51:"טפטוף קל",53:"טפטוף",55:"טפטוף כבד",61:"גשם קל",63:"גשם",65:"גשם כבד",80:"ממטרים",81:"ממטרים",82:"ממטרים עזים",95:"סופת רעמים",96:"סופת רעמים וברד",99:"סופת רעמים חזקה"},
+  unknown: "לא ידוע"
+},
+ar: {
+  refresh: "تحديث", condFor: "الظروف لـ", swim: "السباحة", windsurf: "ركوب الأمواج الشراعي", sup: "SUP",
+  notRec: "🔴 غير موصى به", caution: "🟡 توخَّ الحذر", noWave: "⚪ لا تتوفر بيانات الأمواج", good: "🟢 ظروف جيدة",
+  tooDanger: "🔴 خطير جدًا", littleWind: "⚪ الرياح ضعيفة جدًا", lightWind: "🟡 رياح خفيفة",
+  goodWindOff: "🟡 رياح جيدة لكنها من البر نحو البحر", goodWind: "🟢 رياح جيدة", strong: "🟡 قوية – للمتمرسين فقط", calmSup: "🟢 هادئ – ممتاز للـ SUP",
+  waves: "الأمواج", wind: "الرياح", gusts: "الهبّات", kmh: "كم/س", m: "م", na: "غير متوفر",
+  drift: " · رياح من البر: خطر الانجراف نحو عرض البحر", imsNote: " · تحذير بحري رسمي من خدمة الأرصاد",
+  airTemp: "حرارة الهواء", humidity: "الرطوبة", waterTemp: "حرارة الماء", waveHeight: "ارتفاع الأمواج", windL: "الرياح", sky: "السماء",
+  gustsUpTo: n => "هبّات حتى " + n + " كم/س", cloud: n => "الغيوم " + n + "٪", period: n => "الدورة " + n + " ث", from: d => "من " + d,
+  next12: "الساعات الـ 12 القادمة", note: "هذه المؤشرات تقديرية فقط (اتجاه الرياح من البر تقريبي). اتبع دائمًا تعليمات المنقذين وأعلام الشاطئ.",
+  loading: "جارٍ التحميل…", updated: (b, t) => b + " · تم التحديث " + t, loadErr: "تعذّر تحميل البيانات. تحقق من اتصال الإنترنت.",
+  catalogue: "دليل الشواطئ:", surfF: "ركوب الأمواج", windF: "الرياح", supF: "SUP", unverified: "(أولي، غير مؤكد)", approx: "موقع الشاطئ تقريبي.",
+  regions: { med_n: "ساحل المتوسط – الشمال", carmel: "الكرمل وشمال الشارون", sharon: "الشارون وهرتسليا", ta: "تل أبيب والجنوب", kin: "بحيرة طبريا", red: "إيلات – البحر الأحمر" },
+  imsTitle: "تحذيرات خدمة الأرصاد الجوية الإسرائيلية", imsLvl: { yellow: "🟡 تحذير أصفر", orange: "🟠 تحذير برتقالي", red: "🔴 تحذير أحمر", "": "⚠️ تحذير" },
+  imsTypes: { "HIGH SEA SWIMMING DANGER": "بحر خطير للسباحة", "ROUGH SEA": "بحر هائج", "HIGH WAVES": "أمواج عالية", "STRONG WINDS": "رياح قوية", "THUNDERSTORMS": "عواصف رعدية", "FLOODS": "فيضانات", "HEAVY RAIN": "أمطار غزيرة", "HEAT": "حر شديد", "DUST": "غبار" },
+  imsNone: "✅ لا توجد حاليًا تحذيرات بحرية لهذه المنطقة.", imsMore: "التحذيرات الرسمية (خدمة الأرصاد) ›", imsNoServer: "اضبط الخادم (إعدادات الخادم) لرؤية التحذيرات المباشرة هنا.", imsErr: "تعذّر تحميل التحذيرات.",
+  jTitle: "قناديل البحر", jHigh: "🪼 موسم قناديل البحر (تقريبًا حزيران–آب): أسراب القناديل اللاسعة شائعة على شواطئ المتوسط. تحقق قبل النزول إلى الماء.",
+  jLow: "🪼 أسراب القناديل أقل شيوعًا الآن، لكن قد تظهر قناديل منفردة.", jMap: "خريطة البلاغات المباشرة (Meduzot) ›", jNote: "لا تصدر خدمة الأرصاد تحذيرات عن قناديل البحر؛ البلاغات تأتي من الجمهور عبر مشروع „مدوزوت بعام”.",
+  safetyTimer: "مؤقت السلامة", off: "متوقف", pressEnter: "اضغط الزر عند دخولك البحر.",
+  d15: "15 دقيقة (تجربة)", d60: "ساعة", d120: "ساعتان", d180: "3 ساعات", d240: "4 ساعات",
+  start: "أنا أدخل البحر", extend: "+30 دقيقة", stop: "خرجت ✔", serverSettings: "إعدادات الخادم", contacts: "جهات الاتصال",
+  notStarted: "لم يتم تشغيل المؤقت. لا تعتمد عليه.", mayRun: "تعذّر الوصول إلى الخادم. قد يكون المؤقت لا يزال يعمل.",
+  alertSent: "⚠️ تم إرسال التنبيه", alertSentSub: "تم تنبيه جهة الاتصال. اضغط „خرجت” لإبلاغهم أنك بخير.",
+  alertAt: t => "سيُرسل التنبيه في " + t + " ما لم تضغط „خرجت”.", gettingLoc: "📍 جارٍ تحديد الموقع…", gettingLocAcc: a => "📍 جارٍ تحديد الموقع… ±" + a + " م",
+  allowLoc: "اسمح بالوصول إلى الموقع إذا طلب الهاتف ذلك. يستغرق ذلك حتى 12 ثانية.",
+  noGps: "⚠️ لا يوجد GPS – سيستخدم التنبيه منطقة الشاطئ العامة. ", exact: a => "📍 تم حفظ الموقع الدقيق (±" + a + " م). ",
+  rough: a => "⚠️ الموقع غير دقيق (±" + a + " م) – فعّل „الموقع الدقيق” أو اخرج إلى مكان مفتوح، ثم اضغط البدء مرة أخرى. ",
+  enterName: "يرجى إدخال اسمك أولًا",
+  remindTitle: "⏰ بقيت 5 دقائق!", remindSub: "إذا خرجت من الماء اضغط „خرجت”، أو „+30 دقيقة” للتمديد. وإلا سيتم تنبيه جهات الاتصال.",
+  privacy: "🔒 الخصوصية: عند استخدام مؤقت السلامة، يتم حفظ اسمك والشاطئ وموقع هاتفك وجهات الاتصال التي اخترتها على خادم صاحب التطبيق لمدة 30 يومًا ويمكنه الاطلاع عليها. تُستخدم فقط لإرسال تنبيهات وتذكيرات السلامة.",
+  pName: "اسمك (يظهر لجهات الاتصال في التنبيهات):", pUrl: "عنوان خادم السلامة (https://….workers.dev):", pKey: "مفتاح الوصول:", pOwner: "مفتاح المالك:",
+  notSetUp: "لم يتم الإعداد بعد", wrongKey: "مفتاح وصول خاطئ", serverErr: n => "خطأ في الخادم " + n,
+  ctTitle: "جهات اتصال الطوارئ (تيليغرام)", ctHelp: "1. شارك رابط البوت <b>الخاص بك</b>. تفتحه كل جهة اتصال وتضغط <b>Start</b>.<br>2. اضغط <b>البحث عن جهات الاتصال</b>، حدّد من يتلقى التنبيهات واضغط <b>حفظ</b>.",
+  ctShare: "مشاركة رابط البوت", ctFind: "البحث عن جهات الاتصال", ctSave: "حفظ جهات الاتصال", yourLink: "رابط البوت الشخصي: ",
+  ctNone: "لا توجد جهات اتصال بعد – شارك الرابط، واطلب منهم الضغط على Start، ثم اضغط البحث مرة أخرى.",
+  ctFound: (n, t) => "🆕 تم العثور على " + n + " جهة اتصال جديدة. حدّدها واضغط حفظ. (فُحص " + t + ")",
+  ctNoNew: t => "لا توجد جهات اتصال جديدة بعد – اطلب منهم فتح الرابط والضغط على Start، ثم اضغط البحث مرة أخرى. (فُحص " + t + ")",
+  ctSaving: "جارٍ الحفظ…", ctSaved: n => "✅ تم الحفظ. " + n + " جهة اتصال من التطبيق ستتلقى التنبيهات.", ctOnServer: " (محددة على الخادم)", ctNew: " – جديد", ctContact: "جهة اتصال ",
+  ctFirst: "اضغط أولًا البحث عن جهات الاتصال لتحميل الرابط.", shareText: u => "من فضلك افتح هذا الرابط في تيليغرام واضغط Start، لتصلك تنبيهات السلامة البحرية الخاصة بي: " + u,
+  copied: "✅ تم نسخ الرابط – الصقه لجهة الاتصال.", sendThis: u => "أرسل هذا الرابط لجهة الاتصال: " + u,
+  meTitle: "تذكير لي (تيليغرام)", meHelp: "استلم رسالة تيليغرام قبل التنبيه بـ 5 دقائق، حتى لو كان التطبيق مغلقًا: اضغط الزر، ثم <b>Start</b> في تيليغرام، وعد واضغط <b>البحث عن جهات الاتصال</b>.",
+  meBtn: "ربط تيليغرام الخاص بي", meLinked: n => "✅ ستصل التذكيرات إلى تيليغرام الخاص بك" + (n ? " (" + n + ")" : "") + ".", meNot: "غير مرتبط بعد.",
+  fbTitle: "ما الذي يجب إضافته؟", fbPh: "فكرتك (حتى 100 حرف)", send: "إرسال", fbEmpty: "يرجى كتابة شيء أولًا.", fbSending: "جارٍ الإرسال…",
+  fbOk: "✅ شكرًا! تم إرسال فكرتك.", fbErr: "❌ تعذّر الإرسال الآن. حاول لاحقًا.",
+  owToggle: "سجل المالك", owTitle: "سجل المالك (آخر 30 يومًا)", owForget: "حذف مفتاح المالك", owRunning: "المؤقتات العاملة", owHistory: "السجل", owNone: "لا شيء حاليًا.",
+  owAlertAt: t => "، التنبيه في " + t, owForgot: "تم حذف مفتاح المالك من الهاتف.", owEvents: (n, d) => n + " حدث. تُحذف السجلات تلقائيًا بعد " + d + " يومًا.",
+  wrongOwner: "مفتاح مالك خاطئ", setupFirst: "اضبط الخادم أولًا (إعدادات الخادم)", alertTime: "وقت التنبيه ", contactsW: "جهات الاتصال: ", map: " 📍 خريطة",
+  ev: { start: "🌊 دخل البحر", extend: "➕ تمديد", stop: "✅ خرج (بدون تنبيه)", alert: "⚠️ أُرسل تنبيه", "safe-after-alert": "✅ بخير بعد التنبيه", contacts: "👥 تغيير جهات الاتصال", remind: "⏰ تذكير" },
+  min: "دقيقة",
+  codes: {0:"صافٍ",1:"صافٍ غالبًا",2:"غائم جزئيًا",3:"غائم",45:"ضباب",48:"ضباب متجمد",51:"رذاذ خفيف",53:"رذاذ",55:"رذاذ كثيف",61:"مطر خفيف",63:"مطر",65:"مطر غزير",80:"زخات مطر",81:"زخات مطر",82:"زخات عنيفة",95:"عاصفة رعدية",96:"عاصفة رعدية مع برد",99:"عاصفة رعدية شديدة"},
+  unknown: "غير معروف"
+},
+ru: {
+  refresh: "Обновить", condFor: "Условия для", swim: "Плавание", windsurf: "Виндсёрфинг", sup: "SUP",
+  notRec: "🔴 Не рекомендуется", caution: "🟡 Будьте осторожны", noWave: "⚪ Нет данных о волнах", good: "🟢 Хорошие условия",
+  tooDanger: "🔴 Слишком опасно", littleWind: "⚪ Слишком слабый ветер", lightWind: "🟡 Слабый ветер",
+  goodWindOff: "🟡 Хороший ветер, но с берега", goodWind: "🟢 Хороший ветер", strong: "🟡 Сильный – только для опытных", calmSup: "🟢 Штиль – отлично для SUP",
+  waves: "волны", wind: "ветер", gusts: "порывы", kmh: "км/ч", m: "м", na: "н/д",
+  drift: " · ветер с берега: риск унести в море", imsNote: " · официальное штормовое предупреждение IMS",
+  airTemp: "Температура воздуха", humidity: "Влажность", waterTemp: "Температура воды", waveHeight: "Высота волн", windL: "Ветер", sky: "Небо",
+  gustsUpTo: n => "Порывы до " + n + " км/ч", cloud: n => "Облачность " + n + " %", period: n => "период " + n + " с", from: d => "с " + d,
+  next12: "Ближайшие 12 часов", note: "Эти показатели – лишь приблизительная оценка (направление ветра с берега определено примерно). Всегда следуйте указаниям спасателей и флагам на пляже.",
+  loading: "Загрузка…", updated: (b, t) => b + " · обновлено " + t, loadErr: "Не удалось загрузить данные. Проверьте подключение к интернету.",
+  catalogue: "Каталог пляжей:", surfF: "Сёрф", windF: "Ветер", supF: "SUP", unverified: "(предварительно, не проверено)", approx: "Координаты пляжа приблизительные.",
+  regions: { med_n: "Север Средиземноморья", carmel: "Кармель и север Шарона", sharon: "Шарон и Герцлия", ta: "Тель-Авив и юг", kin: "Кинерет (Галилейское море)", red: "Эйлат – Красное море" },
+  imsTitle: "Предупреждения Метеослужбы Израиля", imsLvl: { yellow: "🟡 Жёлтое предупреждение", orange: "🟠 Оранжевое предупреждение", red: "🔴 Красное предупреждение", "": "⚠️ Предупреждение" },
+  imsTypes: { "HIGH SEA SWIMMING DANGER": "Море опасно для купания", "ROUGH SEA": "Шторм на море", "HIGH WAVES": "Высокие волны", "STRONG WINDS": "Сильный ветер", "THUNDERSTORMS": "Грозы", "FLOODS": "Наводнения", "HEAVY RAIN": "Сильный дождь", "HEAT": "Жара", "DUST": "Пыль" },
+  imsNone: "✅ Сейчас нет морских предупреждений IMS для этого района.", imsMore: "Официальные предупреждения (IMS) ›", imsNoServer: "Настройте сервер (Настройки сервера), чтобы видеть здесь предупреждения в реальном времени.", imsErr: "Не удалось загрузить предупреждения.",
+  jTitle: "Медузы", jHigh: "🪼 Сезон медуз (примерно июнь–август): у берегов Средиземного моря часто бывают скопления жгучих медуз. Проверьте перед тем, как заходить в воду.",
+  jLow: "🪼 Сейчас скопления медуз бывают реже, но отдельные медузы возможны.", jMap: "Карта сообщений (Meduzot) ›", jNote: "Метеослужба не публикует предупреждения о медузах; сообщения поступают от людей через проект «Медузот ба-Ам».",
+  safetyTimer: "Таймер безопасности", off: "Выключен", pressEnter: "Нажмите кнопку, когда заходите в море.",
+  d15: "15 мин (тест)", d60: "1 час", d120: "2 часа", d180: "3 часа", d240: "4 часа",
+  start: "Захожу в море", extend: "+30 мин", stop: "Я вышел ✔", serverSettings: "Настройки сервера", contacts: "Контакты",
+  notStarted: "Таймер НЕ запущен. Не полагайтесь на него.", mayRun: "Нет связи с сервером. Таймер может всё ещё работать.",
+  alertSent: "⚠️ Тревога отправлена", alertSentSub: "Ваш контакт получил тревогу. Нажмите «Я вышел», чтобы сообщить, что вы в безопасности.",
+  alertAt: t => "Тревога в " + t + ", если не нажмёте «Я вышел».", gettingLoc: "📍 Определяю местоположение…", gettingLocAcc: a => "📍 Определяю местоположение… ±" + a + " м",
+  allowLoc: "Разрешите доступ к геолокации, если телефон спросит. Это занимает до 12 секунд.",
+  noGps: "⚠️ Нет GPS – в тревоге будет общий район пляжа. ", exact: a => "📍 Точное место сохранено (±" + a + " м). ",
+  rough: a => "⚠️ Местоположение неточное (±" + a + " м) – включите «Точная геопозиция» или выйдите на открытое место и нажмите старт ещё раз. ",
+  enterName: "Сначала введите своё имя",
+  remindTitle: "⏰ Осталось 5 минут!", remindSub: "Если вы уже вышли из воды, нажмите «Я вышел» или «+30 мин», чтобы продлить. Иначе ваши контакты получат тревогу.",
+  privacy: "🔒 Конфиденциальность: при использовании таймера ваше имя, пляж, местоположение телефона и выбранные экстренные контакты хранятся на сервере владельца приложения 30 дней и видны ему. Они используются только для тревог и напоминаний.",
+  pName: "Ваше имя (его увидят ваши контакты в тревоге):", pUrl: "Адрес сервера безопасности (https://….workers.dev):", pKey: "Ключ доступа:", pOwner: "Ключ владельца:",
+  notSetUp: "Ещё не настроено", wrongKey: "Неверный ключ доступа", serverErr: n => "Ошибка сервера " + n,
+  ctTitle: "Экстренные контакты (Telegram)", ctHelp: "1. Отправьте <b>свою</b> ссылку на бота. Каждый контакт открывает её и нажимает <b>Start</b>.<br>2. Нажмите <b>Найти контакты</b>, отметьте, кто получит тревогу, и нажмите <b>Сохранить</b>.",
+  ctShare: "Поделиться ссылкой", ctFind: "Найти контакты", ctSave: "Сохранить контакты", yourLink: "Ваша личная ссылка на бота: ",
+  ctNone: "Контактов пока нет – отправьте ссылку, попросите нажать Start и снова нажмите «Найти контакты».",
+  ctFound: (n, t) => "🆕 Найдено новых контактов: " + n + ". Отметьте их и нажмите «Сохранить». (проверено " + t + ")",
+  ctNoNew: t => "Новых контактов пока нет – попросите открыть ссылку и нажать Start, затем снова нажмите «Найти контакты». (проверено " + t + ")",
+  ctSaving: "Сохраняю…", ctSaved: n => "✅ Сохранено. Контактов из приложения, которые получат тревогу: " + n + ".", ctOnServer: " (задан на сервере)", ctNew: " – новый", ctContact: "Контакт ",
+  ctFirst: "Сначала нажмите «Найти контакты», чтобы загрузить ссылку.", shareText: u => "Пожалуйста, открой эту ссылку в Telegram и нажми Start, чтобы получать мои тревоги безопасности на море: " + u,
+  copied: "✅ Ссылка скопирована – вставьте её контакту.", sendThis: u => "Отправьте эту ссылку контакту: " + u,
+  meTitle: "Напоминание мне (Telegram)", meHelp: "Получайте сообщение в Telegram за 5 минут до тревоги, даже если приложение закрыто: нажмите кнопку, нажмите <b>Start</b> в Telegram, вернитесь и нажмите <b>Найти контакты</b>.",
+  meBtn: "Подключить мой Telegram", meLinked: n => "✅ Напоминания приходят в ваш Telegram" + (n ? " (" + n + ")" : "") + ".", meNot: "Пока не подключено.",
+  fbTitle: "Что стоит добавить?", fbPh: "Ваша идея (до 100 символов)", send: "Отправить", fbEmpty: "Сначала напишите что-нибудь.", fbSending: "Отправка…",
+  fbOk: "✅ Спасибо! Ваша идея отправлена.", fbErr: "❌ Сейчас не удаётся отправить. Попробуйте позже.",
+  owToggle: "Журнал владельца", owTitle: "Журнал владельца (последние 30 дней)", owForget: "Забыть ключ владельца", owRunning: "Активные таймеры", owHistory: "История", owNone: "Сейчас нет.",
+  owAlertAt: t => ", тревога в " + t, owForgot: "Ключ владельца удалён с телефона.", owEvents: (n, d) => "Событий: " + n + ". Записи удаляются автоматически через " + d + " дней.",
+  wrongOwner: "Неверный ключ владельца", setupFirst: "Сначала настройте сервер (Настройки сервера)", alertTime: "время тревоги ", contactsW: "контакты: ", map: " 📍 карта",
+  ev: { start: "🌊 Зашёл в море", extend: "➕ Продлил", stop: "✅ Вышел (без тревоги)", alert: "⚠️ ТРЕВОГА отправлена", "safe-after-alert": "✅ В порядке после тревоги", contacts: "👥 Изменены контакты", remind: "⏰ Напоминание" },
+  min: "мин",
+  codes: {0:"Ясно",1:"Преимущественно ясно",2:"Переменная облачность",3:"Пасмурно",45:"Туман",48:"Изморозь",51:"Слабая морось",53:"Морось",55:"Сильная морось",61:"Небольшой дождь",63:"Дождь",65:"Сильный дождь",80:"Ливни",81:"Ливни",82:"Сильные ливни",95:"Гроза",96:"Гроза с градом",99:"Сильная гроза"},
+  unknown: "Неизвестно"
+}
 };
-const CODES = {0:"Clear sky",1:"Mostly clear",2:"Partly cloudy",3:"Overcast",45:"Fog",48:"Rime fog",
-  51:"Light drizzle",53:"Drizzle",55:"Heavy drizzle",61:"Light rain",63:"Rain",65:"Heavy rain",
-  80:"Rain showers",81:"Rain showers",82:"Violent showers",95:"Thunderstorm",96:"Thunderstorm, hail",99:"Severe thunderstorm"};
+
+// Each beach: [region, English, Hebrew, Arabic, Russian, land lat, land lon, sea lat, sea lon (null = no sea-wave data, e.g. Kinneret),
+//              direction the shore faces (degrees, toward the water), catalogue flags Surf/Wind/SUP (Y = yes, ? = unverified, - = no)]
+// Coordinates and directions are approximate.
+const $ = id => document.getElementById(id);
+const store = { get: k => { try { return localStorage.getItem(k) || ""; } catch (e) { return ""; } },
+                set: (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} },
+                del: k => { try { localStorage.removeItem(k); } catch (e) {} } };
+
+// ---- Language ----
+let LANG = store.get("lang");
+if (!TXT[LANG]) { const n = (navigator.language || "en").slice(0, 2); LANG = TXT[n] ? n : "en"; }
+const T = (k, ...a) => { const v = (TXT[LANG][k] !== undefined ? TXT[LANG][k] : TXT.en[k]); return typeof v === "function" ? v(...a) : v; };
+const tm = ms => new Date(ms).toLocaleTimeString(LOCALE[LANG], { hour: "2-digit", minute: "2-digit" });
+const langSel = $("lang");
+for (const k in LANGS) langSel.add(new Option(LANGS[k], k));
+
+// ---- Beaches ----
+const BX = { region: 0, en: 1, he: 2, ar: 3, ru: 4 };
+const beachById = {}; BEACHES.forEach(b => beachById[b[1]] = b);
+const beachName = b => b[BX[LANG]] || b[1];
+const OLD = { "Nahariya": "Galei Galil", "Akko": "Akko – Mifalim", "Haifa": "Dado–Zamir", "Hof Dor": "Dor", "Caesarea": "Caesarea Aqueduct",
+              "Netanya": "Sironit", "Tel Aviv": "Gordon", "Ashkelon": "Delila", "Atlit": "Atlit" };
+const placeSel = $("place");
+let savedPlace = store.get("place"); if (OLD[savedPlace]) savedPlace = OLD[savedPlace];
+function fillPlaces() {
+  const cur = placeSel.value || (beachById[savedPlace] ? savedPlace : BEACHES[0][1]);
+  placeSel.innerHTML = "";
+  let group = null, reg = "";
+  for (const b of BEACHES) {
+    if (b[0] !== reg) { reg = b[0]; group = document.createElement("optgroup"); group.label = T("regions")[reg]; placeSel.appendChild(group); }
+    group.appendChild(new Option(beachName(b), b[1]));
+  }
+  placeSel.value = cur;
+}
+const beach = () => beachById[placeSel.value];
+
+function applyLang() {
+  const html = document.documentElement;
+  html.lang = LANG; html.dir = (LANG === "he" || LANG === "ar") ? "rtl" : "ltr";
+  langSel.value = LANG;
+  document.querySelectorAll("[data-t]").forEach(e => e.textContent = T(e.dataset.t));
+  document.querySelectorAll("[data-h]").forEach(e => e.innerHTML = T(e.dataset.h));
+  $("fbText").placeholder = T("fbPh");
+  $("imsLink").href = "https://ims.gov.il/" + (LANG === "he" ? "he" : "en") + "/IMSWarnings";
+  fillPlaces();
+}
+langSel.onchange = () => { LANG = langSel.value; store.set("lang", LANG); applyLang(); load(); stTick(); if ($("owPanel").style.display !== "none") owLoad(); if ($("ctPanel").style.display !== "none") ctLoad(); };
+applyLang();
+
+// ---- Weather ----
 const DIRS = ["N","NNE","NE","ENE","E","ESE","SE","SSE","S","SSW","SW","WSW","W","WNW","NW","NNW"];
 const compass = d => (d == null ? "" : DIRS[Math.round(d / 22.5) % 16]);
-const $ = id => document.getElementById(id);
-const placeSel = $("place");
-Object.keys(PLACES).forEach(n => placeSel.add(new Option(n, n)));
-
-try { const saved = localStorage.getItem("place"); if (saved && PLACES[saved]) placeSel.value = saved; } catch (e) {}
+let lastW = null, lastM = null;
 
 async function load() {
-  const name = placeSel.value;
-  const [lat, lon, slat, slon] = PLACES[name];
-  $("status").textContent = "Loading…";
-  try { localStorage.setItem("place", name); } catch (e) {}
-
+  const b = beach(); store.set("place", b[1]);
+  const [lat, lon, slat, slon] = [b[5], b[6], b[7], b[8]];
+  $("status").textContent = T("loading");
+  showBeachInfo(b); showJelly(b); showIms();
   const weatherUrl = "https://api.open-meteo.com/v1/forecast?latitude=" + lat + "&longitude=" + lon +
     "&timezone=auto&current=temperature_2m,relative_humidity_2m,wind_speed_10m,wind_direction_10m,wind_gusts_10m,weather_code,cloud_cover&hourly=temperature_2m,wind_speed_10m,weather_code&forecast_days=2";
-  const marineUrl = "https://marine-api.open-meteo.com/v1/marine?latitude=" + slat + "&longitude=" + slon +
+  const marineUrl = slat == null ? null : "https://marine-api.open-meteo.com/v1/marine?latitude=" + slat + "&longitude=" + slon +
     "&timezone=auto&current=wave_height,wave_period,wave_direction,sea_surface_temperature&hourly=wave_height&forecast_days=2";
-
   try {
     const [wRes, mRes] = await Promise.allSettled([
       fetch(weatherUrl).then(r => r.json()),
-      fetch(marineUrl).then(r => r.json())
-    ]);
+      marineUrl ? fetch(marineUrl).then(r => r.json()) : Promise.reject("no sea data") ]);
+    if (b !== beach()) return;          // user switched beach meanwhile
     if (wRes.status !== "fulfilled" || !wRes.value.current) throw new Error("no weather data");
     const w = wRes.value.current;
     const m = (mRes.status === "fulfilled" && mRes.value.current) ? mRes.value.current : {};
-
+    lastW = wRes.value; lastM = mRes.status === "fulfilled" ? mRes.value : {};
     $("temp").textContent = Math.round(w.temperature_2m * 10) / 10 + " °C";
     $("hum").textContent = w.relative_humidity_2m + " %";
-    $("wind").textContent = Math.round(w.wind_speed_10m) + " km/h " + compass(w.wind_direction_10m);
-    $("windSub").textContent = "Gusts up to " + Math.round(w.wind_gusts_10m) + " km/h";
-    $("sky").textContent = CODES[w.weather_code] || "Unknown";
-    $("skySub").textContent = "Cloud cover " + w.cloud_cover + " %";
-
-    $("sea").textContent = m.sea_surface_temperature != null ? m.sea_surface_temperature.toFixed(1) + " °C" : "n/a";
-    $("wave").textContent = m.wave_height != null ? m.wave_height.toFixed(1) + " m" : "n/a";
+    $("wind").textContent = Math.round(w.wind_speed_10m) + " " + T("kmh") + " " + compass(w.wind_direction_10m);
+    $("windSub").textContent = T("gustsUpTo", Math.round(w.wind_gusts_10m));
+    $("sky").textContent = T("codes")[w.weather_code] || T("unknown");
+    $("skySub").textContent = T("cloud", w.cloud_cover);
+    $("sea").textContent = m.sea_surface_temperature != null ? m.sea_surface_temperature.toFixed(1) + " °C" : T("na");
+    $("wave").textContent = m.wave_height != null ? m.wave_height.toFixed(1) + " " + T("m") : T("na");
     const bits = [];
-    if (m.wave_period != null) bits.push("period " + Math.round(m.wave_period) + " s");
-    if (m.wave_direction != null) bits.push("from " + compass(m.wave_direction));
+    if (m.wave_period != null) bits.push(T("period", Math.round(m.wave_period)));
+    if (m.wave_direction != null) bits.push(T("from", compass(m.wave_direction)));
     $("waveSub").textContent = bits.join(", ");
     showSafety(w, m);
-    showHours(wRes.value, mRes.status === "fulfilled" ? mRes.value : {});
-
-    $("status").textContent = name + " · updated " + w.time.replace("T", " ");
+    showHours(lastW, lastM);
+    $("status").textContent = T("updated", beachName(b), w.time.replace("T", " "));
   } catch (e) {
-    $("status").textContent = "Could not load data. Check your internet connection.";
+    $("status").textContent = T("loadErr");
   }
+}
+
+function showBeachInfo(b) {
+  const f = b[10], mark = c => c === "Y" ? "✓" : c === "?" ? "?" : "–";
+  $("beachInfo").textContent = T("catalogue") + " " + T("surfF") + " " + mark(f[0]) + " · " + T("windF") + " " + mark(f[1]) +
+    " · " + T("supF") + " " + mark(f[2]) + " " + T("unverified") + ". " + T("approx");
 }
 
 function emoji(c) {
@@ -217,51 +544,54 @@ function emoji(c) {
 }
 
 let condRows = null, condInfo = "", condSel = 0;
-try { condSel = Math.min(2, Math.max(0, parseInt(localStorage.getItem("act")) || 0)); } catch (e) {}
+condSel = Math.min(2, Math.max(0, parseInt(store.get("act")) || 0));
 function renderCond() {
   document.querySelectorAll("#actBtns button").forEach((b, i) => b.classList.toggle("on", i === condSel));
   if (!condRows) return;
   const r = condRows[condSel];
-  $("cond").style.borderLeftColor = r[0][0];
-  $("condText").textContent = r[0][1];
-  $("condSub").textContent = condInfo + r[1];
+  $("cond").style.borderLeftColor = r[0][0]; $("cond").style.borderRightColor = r[0][0];
+  $("condText").textContent = T(r[0][1]);
+  $("condSub").textContent = condInfo + (r[1] ? T(r[1]) : "") + (imsSea ? T("imsNote") : "");
 }
-document.querySelectorAll("#actBtns button").forEach((b, i) => b.onclick = () => {
-  condSel = i;
-  try { localStorage.setItem("act", i); } catch (e) {}
-  renderCond();
-});
+document.querySelectorAll("#actBtns button").forEach((b, i) => b.onclick = () => { condSel = i; store.set("act", i); renderCond(); });
 
+// Offshore = wind blowing from the land toward the water. Uses each beach's shore direction.
+function isOffshore(dir, facing) {
+  if (dir == null) return false;
+  const land = (facing + 180) % 360, diff = Math.abs(((dir - land) % 360 + 540) % 360 - 180);
+  return diff <= 50;
+}
+let imsSea = null;   // strongest current IMS sea warning level for this beach: "yellow"/"orange"/"red"/null
 function showSafety(w, m) {
   const wave = m.wave_height, wind = w.wind_speed_10m, gust = w.wind_gusts_10m,
         dir = w.wind_direction_10m, storm = w.weather_code >= 95;
-  const offshore = dir != null && dir >= 45 && dir <= 135;   // wind blowing from land to sea (approx.)
+  const offshore = isOffshore(dir, beach()[9]);
   const R = "#e53935", Y = "#fbc02d", G = "#43a047", N = "#9e9e9e";
-  const info = "waves " + (wave != null ? wave.toFixed(1) + " m" : "n/a") + " · wind " +
-    Math.round(wind) + " km/h " + compass(dir) + " · gusts " + Math.round(gust);
-  const drift = offshore && wind >= 12 ? " · offshore wind: risk of drifting out to sea" : "";
+  condInfo = T("waves") + " " + (wave != null ? wave.toFixed(1) + " " + T("m") : T("na")) + " · " + T("wind") + " " +
+    Math.round(wind) + " " + T("kmh") + " " + compass(dir) + " · " + T("gusts") + " " + Math.round(gust);
+  const drift = offshore && wind >= 12 ? "drift" : "";
+  const imsRed = imsSea === "orange" || imsSea === "red", imsYel = imsSea === "yellow";
 
   let sw;
-  if (storm || (wave != null && wave >= 1.2) || gust >= 50) sw = [R, "🔴 Not recommended"];
-  else if ((wave != null && wave >= 0.6) || gust >= 35) sw = [Y, "🟡 Use caution"];
-  else if (wave == null) sw = [N, "⚪ Wave data unavailable"];
-  else sw = [G, "🟢 Good conditions"];
+  if (storm || imsRed || (wave != null && wave >= 1.2) || gust >= 50) sw = [R, "notRec"];
+  else if (imsYel || (wave != null && wave >= 0.6) || gust >= 35) sw = [Y, "caution"];
+  else if (wave == null) sw = [N, "noWave"];
+  else sw = [G, "good"];
 
   let ws;
-  if (storm || wind >= 55 || gust >= 70 || (wave != null && wave >= 2)) ws = [R, "🔴 Too dangerous"];
-  else if (wind < 14) ws = [N, "⚪ Too little wind"];
-  else if (wind < 22) ws = [Y, "🟡 Light wind"];
-  else if (wind <= 45) ws = offshore ? [Y, "🟡 Good wind, but offshore"] : [G, "🟢 Good wind"];
-  else ws = [Y, "🟡 Strong – experienced only"];
+  if (storm || wind >= 55 || gust >= 70 || (wave != null && wave >= 2)) ws = [R, "tooDanger"];
+  else if (wind < 14) ws = [N, "littleWind"];
+  else if (wind < 22) ws = [Y, "lightWind"];
+  else if (wind <= 45) ws = offshore ? [Y, "goodWindOff"] : [G, "goodWind"];
+  else ws = [Y, "strong"];
 
   let sp;
-  if (storm || (wave != null && wave >= 0.9) || wind >= 28 || gust >= 40) sp = [R, "🔴 Not recommended"];
-  else if ((wave != null && wave >= 0.5) || wind >= 18 || gust >= 28 || (offshore && wind >= 12)) sp = [Y, "🟡 Use caution"];
-  else if (wave == null) sp = [N, "⚪ Wave data unavailable"];
-  else sp = [G, "🟢 Calm – great for SUP"];
+  if (storm || imsRed || (wave != null && wave >= 0.9) || wind >= 28 || gust >= 40) sp = [R, "notRec"];
+  else if (imsYel || (wave != null && wave >= 0.5) || wind >= 18 || gust >= 28 || (offshore && wind >= 12)) sp = [Y, "caution"];
+  else if (wave == null) sp = [N, "noWave"];
+  else sp = [G, "calmSup"];
 
   condRows = [[sw, ""], [ws, drift], [sp, drift]];
-  condInfo = info;
   renderCond();
 }
 
@@ -276,7 +606,7 @@ function showHours(wd, md) {
     const wi = mh && mh.time ? mh.time.indexOf(h.time[k]) : -1;
     const wv = wi >= 0 ? mh.wave_height[wi] : null;
     const d = document.createElement("div");
-    d.className = "hr";
+    d.className = "hr"; d.dir = "ltr";
     d.innerHTML = "<b>" + h.time[k].slice(11, 16) + "</b><span>" + emoji(h.weather_code[k]) +
       "</span><span>" + Math.round(h.temperature_2m[k]) + "°</span><span>💨 " +
       Math.round(h.wind_speed_10m[k]) + "</span><span>🌊 " + (wv != null ? wv.toFixed(1) : "–") + "</span>";
@@ -284,80 +614,128 @@ function showHours(wd, md) {
   }
 }
 
+// ---- Jellyfish (seasonal guidance + link to the public report map; Mediterranean beaches only) ----
+function showJelly(b) {
+  const med = !["kin", "red"].includes(b[0]);
+  $("jelly").style.display = med ? "" : "none";
+  const mo = new Date().getMonth() + 1;
+  $("jText").textContent = (mo >= 6 && mo <= 8) ? T("jHigh") : T("jLow");
+}
+
+// ---- IMS official warnings (fetched through your Worker, which reads the IMS RSS feed) ----
+let imsData = null, imsAt = 0;
+const AREA = { med: /Mediterranean|Sea\s*-\s*(North|Center|South)|coast/i, kin: /Kinneret|Galilee|Jordan Valley/i, red: /Eilat|Red Sea|Aqaba|Arava/i };
+const SEA_TYPE = /SEA|SWIM|WAVE|WIND|STORM|THUNDER/i;
+async function showIms() {
+  const list = $("imsList"), url = store.get("stUrl");
+  if (!url) { list.textContent = T("imsNoServer"); imsSea = null; return; }
+  try {
+    if (!imsData || Date.now() - imsAt > 10 * 60000) {
+      const r = await fetch(url.replace(/\/+$/, "") + "/warnings");
+      if (!r.ok) throw new Error(r.status);
+      imsData = await r.json(); imsAt = Date.now();
+    }
+    const reg = beach()[0], area = reg === "kin" ? AREA.kin : reg === "red" ? AREA.red : AREA.med;
+    const items = (imsData.items || []).filter(i => SEA_TYPE.test(i.type) && area.test(i.area + " " + i.text));
+    list.innerHTML = "";
+    const rank = { "": 1, yellow: 1, orange: 2, red: 3 };
+    imsSea = null;
+    if (!items.length) { list.textContent = T("imsNone"); $("ims").style.borderColor = "#43a047"; }
+    else $("ims").style.borderColor = "";
+    for (const i of items) {
+      if (/SEA|SWIM|WAVE/i.test(i.type) && (!imsSea || rank[i.level] > rank[imsSea])) imsSea = i.level || "yellow";
+      const d = document.createElement("div"); d.className = "w";
+      const b = document.createElement("b"); b.textContent = T("imsLvl")[i.level] + ": " + (T("imsTypes")[i.type] || i.type);
+      const s = document.createElement("div"); s.textContent = (i.when ? i.area + " · " + i.when + " · " : "") + i.text;
+      s.dir = "ltr"; s.style.fontSize = ".8rem"; s.style.opacity = ".85";
+      d.append(b, s); list.appendChild(d);
+    }
+  } catch (e) { list.textContent = T("imsErr"); imsSea = null; }
+  if (lastW && lastW.current) showSafety(lastW.current, (lastM && lastM.current) || {});
+}
+
 // ---- Safety timer (talks to your own Cloudflare Worker) ----
-let stDeadline = null, stAlerted = false, stErr = "", stGpsNote = "", stLocating = false;
-const stGet = k => { try { return localStorage.getItem(k) || ""; } catch (e) { return ""; } };
-// Each phone gets its own random user ID, so everyone has their own timer and contacts.
+let stDeadline = null, stAlerted = false, stErr = "", stGpsNote = "", stLocating = false, stReminded = false, stAudio = null;
 function stUid() {
-  let u = stGet("stUid");
+  let u = store.get("stUid");
   if (!/^[a-f0-9]{32}$/.test(u)) {
     const b = new Uint8Array(16); crypto.getRandomValues(b);
     u = [...b].map(x => x.toString(16).padStart(2, "0")).join("");
-    try { localStorage.setItem("stUid", u); } catch (e) {}
+    store.set("stUid", u);
   }
   return u;
 }
 function stAskName() {
-  const n = prompt("Your name (shown to your emergency contacts in alerts):", stGet("stName"));
-  if (n !== null && n.trim()) { try { localStorage.setItem("stName", n.trim().slice(0, 40)); } catch (e) {} }
-  return stGet("stName");
+  const n = prompt(T("pName"), store.get("stName"));
+  if (n !== null && n.trim()) store.set("stName", n.trim().slice(0, 40));
+  return store.get("stName");
 }
 function stSetup() {
-  const u = prompt("Safety server address (https://….workers.dev):", stGet("stUrl"));
+  const u = prompt(T("pUrl"), store.get("stUrl"));
   if (u === null) return;
-  const k = prompt("Access key:", stGet("stKey"));
+  const k = prompt(T("pKey"), store.get("stKey"));
   if (k === null) return;
-  try { localStorage.setItem("stUrl", u.trim()); localStorage.setItem("stKey", k.trim()); } catch (e) {}
-  stAskName();
+  store.set("stUrl", u.trim()); store.set("stKey", k.trim());
+  stAskName(); imsData = null; showIms();
 }
 async function stCall(path, body) {
-  if (!stGet("stUrl") || !stGet("stKey")) stSetup();
-  const url = stGet("stUrl"), key = stGet("stKey");
-  if (!url || !key) throw new Error("Not set up yet");
+  if (!store.get("stUrl") || !store.get("stKey")) stSetup();
+  const url = store.get("stUrl"), key = store.get("stKey");
+  if (!url || !key) throw new Error(T("notSetUp"));
   const r = await fetch(url.replace(/\/+$/, "") + path, {
     method: "POST", headers: { "Content-Type": "application/json", "X-Key": key },
-    body: JSON.stringify({ ...(body || {}), uid: stUid(), name: stGet("stName") }) });
-  if (r.status === 401) throw new Error("Wrong access key");
-  if (!r.ok) { let m = ""; try { m = (await r.json()).error || ""; } catch (e) {} throw new Error(m || "Server error " + r.status); }
+    body: JSON.stringify({ ...(body || {}), uid: stUid(), name: store.get("stName"), lang: LANG }) });
+  if (r.status === 401) throw new Error(T("wrongKey"));
+  if (!r.ok) { let m = ""; try { m = (await r.json()).error || ""; } catch (e) {} throw new Error(m || T("serverErr", r.status)); }
   return r.json();
+}
+function beep() {
+  try {
+    const a = stAudio; if (!a) return;
+    [0, 0.35, 0.7].forEach(t => {
+      const o = a.createOscillator(), g = a.createGain();
+      o.frequency.value = 880; g.gain.value = 0.25; o.connect(g); g.connect(a.destination);
+      o.start(a.currentTime + t); o.stop(a.currentTime + t + 0.2);
+    });
+  } catch (e) {}
 }
 function stTick() {
   if (stLocating) return;
   const st = $("stState"), sub = $("stSub");
-  if (stErr) {
-    st.textContent = "❌ " + stErr;
-    sub.textContent = stDeadline ? "Could not reach the server. A timer may still be running." : "The timer was NOT started. Do not rely on it.";
-    return;
-  }
-  if (stAlerted) { st.textContent = "⚠️ Alert sent"; sub.textContent = "Your contact was alerted. Press “I'm out” to tell them you are safe."; return; }
-  if (!stDeadline) { st.textContent = "Off"; sub.textContent = "Press the button when you enter the sea."; return; }
-  const t = Math.floor(Math.max(0, stDeadline - Date.now()) / 1000), p = n => String(n).padStart(2, "0");
+  $("remind").style.display = "none";
+  if (stErr) { st.textContent = "❌ " + stErr; sub.textContent = stDeadline ? T("mayRun") : T("notStarted"); return; }
+  if (stAlerted) { st.textContent = T("alertSent"); sub.textContent = T("alertSentSub"); return; }
+  if (!stDeadline) { st.textContent = T("off"); sub.textContent = T("pressEnter"); return; }
+  const left = Math.max(0, stDeadline - Date.now()), t = Math.floor(left / 1000), p = n => String(n).padStart(2, "0");
   st.textContent = "⏱️ " + Math.floor(t / 3600) + ":" + p(Math.floor(t / 60) % 60) + ":" + p(t % 60);
-  sub.textContent = stGpsNote + "Alert at " + new Date(stDeadline).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) + " unless you press “I'm out”.";
+  st.dir = "ltr";
+  sub.textContent = stGpsNote + T("alertAt", tm(stDeadline));
+  // 5-minute reminder inside the app (the Worker also sends one to your Telegram if it is linked)
+  if (left > 0 && left <= 5 * 60000) {
+    $("remind").style.display = "block"; $("remindT").textContent = T("remindTitle"); $("remindS").textContent = T("remindSub");
+    if (!stReminded) { stReminded = true; try { navigator.vibrate && navigator.vibrate([400, 200, 400, 200, 400]); } catch (e) {} beep(); }
+  }
 }
 async function stAct(path, body) {
   try {
     const r = await stCall(path, body);
-    stErr = ""; stDeadline = r.active ? r.deadline : null; stAlerted = !!r.alerted;
+    stErr = "";
+    if (r.active && r.deadline !== stDeadline && r.deadline - Date.now() > 5 * 60000) stReminded = false;
+    stDeadline = r.active ? r.deadline : null; stAlerted = !!r.alerted;
   } catch (e) { stErr = e.message; }
   stTick();
 }
-// Ask the phone for its exact GPS position. Listens for up to 12 s and keeps the most
-// accurate fix (stops early once it is within 20 m). Returns null if location is unavailable.
+// Ask the phone for its exact GPS position: listens up to 12 s, keeps the best fix, stops early at ≤20 m.
 function stGps() {
   return new Promise(res => {
     if (!navigator.geolocation) return res(null);
     let best = null, done = false, id = null;
-    const finish = () => {
-      if (done) return; done = true;
-      if (id !== null) navigator.geolocation.clearWatch(id);
-      res(best);
-    };
+    const finish = () => { if (done) return; done = true; if (id !== null) navigator.geolocation.clearWatch(id); res(best); };
     id = navigator.geolocation.watchPosition(
       p => {
         const fix = { lat: +p.coords.latitude.toFixed(6), lon: +p.coords.longitude.toFixed(6), acc: Math.round(p.coords.accuracy) };
         if (!best || fix.acc < best.acc) best = fix;
-        $("stState").textContent = "📍 Getting location… ±" + best.acc + " m";
+        $("stState").textContent = T("gettingLocAcc", best.acc);
         if (best.acc <= 20) finish();
       },
       () => finish(),
@@ -365,150 +743,152 @@ function stGps() {
     setTimeout(finish, 12000);
   });
 }
+const unlockAudio = () => { try { if (!stAudio) stAudio = new (window.AudioContext || window.webkitAudioContext)(); stAudio.resume(); } catch (e) {} };
 $("stStart").onclick = async () => {
-  if (!stGet("stName") && !stAskName()) { stErr = "Please enter your name first"; stTick(); return; }
+  unlockAudio();
+  if (!store.get("stName") && !stAskName()) { stErr = T("enterName"); stTick(); return; }
   const btn = $("stStart"); btn.disabled = true;
-  $("stState").textContent = "📍 Getting location…";
-  $("stSub").textContent = "Allow location access if the phone asks. This takes up to 12 seconds.";
+  $("stState").textContent = T("gettingLoc"); $("stSub").textContent = T("allowLoc");
   stLocating = true;
   const gps = await stGps();
   stLocating = false;
-  const [blat, blon] = PLACES[placeSel.value];
-  const body = { minutes: +$("stDur").value, beach: placeSel.value,
-    lat: gps ? gps.lat : blat, lon: gps ? gps.lon : blon, acc: gps ? gps.acc : null };
+  const b = beach();
+  const body = { minutes: +$("stDur").value, beach: beachName(b),
+    lat: gps ? gps.lat : b[5], lon: gps ? gps.lon : b[6], acc: gps ? gps.acc : null };
+  stReminded = false;
   await stAct("/start", body);
   btn.disabled = false;
-  stGpsNote = !gps ? "⚠️ No GPS – alert will use the beach's general area. "
-    : gps.acc <= 100 ? "📍 Exact spot saved (±" + gps.acc + " m). "
-    : "⚠️ Location is rough (±" + gps.acc + " m) – turn on Precise Location or step outside, then press start again. ";
+  stGpsNote = !gps ? T("noGps") : gps.acc <= 100 ? T("exact", gps.acc) : T("rough", gps.acc);
   stTick();
 };
-$("stExtend").onclick = () => stAct("/extend", { minutes: 30 });
+$("stExtend").onclick = () => { unlockAudio(); stReminded = false; stAct("/extend", { minutes: 30 }); };
 $("stStop").onclick = () => stAct("/stop");
 $("stSetup").onclick = e => { e.preventDefault(); stSetup(); };
 setInterval(stTick, 1000);
 setInterval(() => { if (stDeadline || stAlerted) stAct("/status"); }, 60000);
-if (stGet("stUrl") && stGet("stKey")) stAct("/status");
+if (store.get("stUrl") && store.get("stKey")) stAct("/status"); else stTick();
 
 placeSel.addEventListener("change", load);
-$("refresh").addEventListener("click", load);
-document.addEventListener("visibilitychange", () => { if (!document.hidden) load(); });
+$("refresh").addEventListener("click", () => { imsData = null; load(); });
+document.addEventListener("visibilitychange", () => { if (!document.hidden) { load(); if (stDeadline) stAct("/status"); } });
 load();
 
 // ---- "What should be added?" box → emailed to the owner via Formspree ----
-const FEEDBACK_URL = "https://formspree.io/f/xbgogork";   // ← replace with your Formspree form address
+const FEEDBACK_URL = "https://formspree.io/f/xbgogork";
 $("fbText").addEventListener("input", () => { $("fbSub").textContent = $("fbText").value.length + " / 100"; });
 $("fbSend").onclick = async () => {
   const text = $("fbText").value.trim().slice(0, 100);
-  if (!text) { $("fbSub").textContent = "Please write something first."; return; }
-  $("fbSend").disabled = true; $("fbSub").textContent = "Sending…";
+  if (!text) { $("fbSub").textContent = T("fbEmpty"); return; }
+  $("fbSend").disabled = true; $("fbSub").textContent = T("fbSending");
   try {
     const r = await fetch(FEEDBACK_URL, { method: "POST",
       headers: { "Content-Type": "application/json", "Accept": "application/json" },
-      body: JSON.stringify({ suggestion: text, beach: placeSel.value, _subject: "Sea Weather suggestion" }) });
+      body: JSON.stringify({ suggestion: text, beach: placeSel.value, language: LANG, _subject: "Sea Weather suggestion" }) });
     if (!r.ok) throw new Error(r.status);
-    $("fbText").value = ""; $("fbSub").textContent = "✅ Thank you! Your idea was sent.";
-  } catch (e) { $("fbSub").textContent = "❌ Could not send right now. Please try again later."; }
+    $("fbText").value = ""; $("fbSub").textContent = T("fbOk");
+  } catch (e) { $("fbSub").textContent = T("fbErr"); }
   $("fbSend").disabled = false;
 };
 
-// ---- Contacts panel: who gets the Telegram alerts ----
-let ctBotUrl = "";
+// ---- Contacts panel: who gets the Telegram alerts, and the swimmer's own reminder chat ----
+let ctBotUrl = "", ctBot = "";
 $("ctToggle").onclick = e => { e.preventDefault();
   const p = $("ctPanel"), open = p.style.display === "none";
   p.style.display = open ? "block" : "none";
   if (open) ctLoad();
 };
 async function ctLoad() {
-  $("ctMsg").textContent = "Loading…"; $("ctList").textContent = ""; $("ctSave").style.display = "none";
+  $("ctMsg").textContent = T("loading"); $("ctList").textContent = ""; $("ctSave").style.display = "none";
   try {
     const r = await stCall("/contacts");
+    ctBot = r.bot || "";
     ctBotUrl = r.bot ? "https://t.me/" + r.bot + "?start=" + r.start : "";
-    $("ctLink").textContent = ctBotUrl ? "Your personal bot link: " + ctBotUrl : "";
+    $("ctLink").textContent = ctBotUrl ? T("yourLink") + ctBotUrl : "";
+    $("meMsg").textContent = r.self && r.self.linked ? T("meLinked", r.self.name) : T("meNot");
     const rows = [
       ...r.fixed.map(c => ({ ...c, on: true, fixed: true })),
       ...r.saved.map(c => ({ ...c, on: true })),
       ...r.found.map(c => ({ ...c, on: false, isNew: true })) ];
-    if (!rows.length) { $("ctMsg").textContent = "No contacts yet – share the bot link, ask them to press Start, then tap Find contacts again."; return; }
+    if (!rows.length) { $("ctMsg").textContent = T("ctNone"); return; }
     for (const c of rows) {
       const row = document.createElement("label"); row.className = "ct";
       const box = document.createElement("input"); box.type = "checkbox"; box.checked = c.on; box.disabled = !!c.fixed;
       box.dataset.id = c.id; box.dataset.name = c.name || ""; box.dataset.fixed = c.fixed ? "1" : "";
       const txt = document.createElement("span");
-      txt.textContent = (c.name || "Contact " + c.id) + (c.fixed ? " (set on server)" : c.isNew ? " – new" : "");
+      txt.textContent = (c.name || T("ctContact") + c.id) + (c.fixed ? T("ctOnServer") : c.isNew ? T("ctNew") : "");
       row.append(box, txt); $("ctList").appendChild(row);
     }
     $("ctSave").style.display = "";
-    const at = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
-    $("ctMsg").textContent = r.found.length
-      ? "🆕 Found " + r.found.length + " new contact(s). Tick them and tap Save. (checked " + at + ")"
-      : "No new contacts yet – ask them to open the bot link and press Start, then tap Find contacts again. (checked " + at + ")";
+    const at = tm(Date.now());
+    $("ctMsg").textContent = r.found.length ? T("ctFound", r.found.length, at) : T("ctNoNew", at);
   } catch (e) { $("ctMsg").textContent = "❌ " + e.message; }
 }
 $("ctFind").onclick = ctLoad;
 $("ctSave").onclick = async () => {
   const contacts = [...$("ctList").querySelectorAll("input")]
     .filter(b => b.checked && !b.dataset.fixed).map(b => ({ id: b.dataset.id, name: b.dataset.name }));
-  $("ctMsg").textContent = "Saving…";
-  try { await stCall("/contacts/save", { contacts }); $("ctMsg").textContent = "✅ Saved. " + contacts.length + " contact(s) from the app will get alerts."; }
+  $("ctMsg").textContent = T("ctSaving");
+  try { await stCall("/contacts/save", { contacts }); $("ctMsg").textContent = T("ctSaved", contacts.length); }
   catch (e) { $("ctMsg").textContent = "❌ " + e.message; }
 };
 $("ctShare").onclick = async () => {
-  if (!ctBotUrl) { $("ctMsg").textContent = "Tap Find contacts first to load the bot link."; return; }
-  const text = "Please open this link in Telegram and press Start, so you get my sea safety alerts: " + ctBotUrl;
+  if (!ctBotUrl) { $("ctMsg").textContent = T("ctFirst"); return; }
+  const text = T("shareText", ctBotUrl);
   try {
     if (navigator.share) { await navigator.share({ title: "Sea Safety", text }); return; }
-    await navigator.clipboard.writeText(text); $("ctMsg").textContent = "✅ Link copied – paste it to your contact.";
-  } catch (e) { if (e.name !== "AbortError") $("ctMsg").textContent = "Send this link to your contact: " + ctBotUrl; }
+    await navigator.clipboard.writeText(text); $("ctMsg").textContent = T("copied");
+  } catch (e) { if (e.name !== "AbortError") $("ctMsg").textContent = T("sendThis", ctBotUrl); }
+};
+$("meLink").onclick = () => {
+  if (!ctBot) { $("meMsg").textContent = T("ctFirst"); return; }
+  window.open("https://t.me/" + ctBot + "?start=me" + stUid(), "_blank");
 };
 
 // ---- Owner log (needs the separate OWNER_KEY) ----
-const OW_EV = { start: "🌊 Entered the sea", extend: "➕ Extended", stop: "✅ Out (no alert)",
-  alert: "⚠️ ALERT sent", "safe-after-alert": "✅ Safe after alert", contacts: "👥 Contacts changed" };
-const owTime = ms => new Date(ms).toLocaleString([], { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
+const owTime = ms => new Date(ms).toLocaleString(LOCALE[LANG], { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
 $("owToggle").onclick = e => { e.preventDefault();
   const p = $("owPanel"), open = p.style.display === "none";
   p.style.display = open ? "block" : "none";
   if (open) owLoad();
 };
 $("owRefresh").onclick = owLoad;
-$("owForget").onclick = () => { try { localStorage.removeItem("stOwner"); } catch (e) {} $("owMsg").textContent = "Owner key removed from this phone."; $("owLog").textContent = ""; $("owTimers").textContent = ""; };
+$("owForget").onclick = () => { store.del("stOwner"); $("owMsg").textContent = T("owForgot"); $("owLog").textContent = ""; $("owTimers").textContent = ""; };
 async function owLoad() {
-  let k = stGet("stOwner");
-  if (!k) { k = prompt("Owner key:") || ""; if (!k) return; try { localStorage.setItem("stOwner", k.trim()); } catch (e) {} }
-  $("owMsg").textContent = "Loading…"; $("owLog").textContent = ""; $("owTimers").textContent = "";
+  let k = store.get("stOwner");
+  if (!k) { k = prompt(T("pOwner")) || ""; if (!k) return; store.set("stOwner", k.trim()); }
+  $("owMsg").textContent = T("loading"); $("owLog").textContent = ""; $("owTimers").textContent = "";
   try {
-    const url = stGet("stUrl"); if (!url) throw new Error("Set up the server first (Server settings)");
+    const url = store.get("stUrl"); if (!url) throw new Error(T("setupFirst"));
     const r = await fetch(url.replace(/\/+$/, "") + "/admin", { method: "POST",
-      headers: { "Content-Type": "application/json", "X-Owner-Key": stGet("stOwner") }, body: "{}" });
-    if (r.status === 401) { try { localStorage.removeItem("stOwner"); } catch (e) {} throw new Error("Wrong owner key"); }
-    if (!r.ok) throw new Error("Server error " + r.status);
+      headers: { "Content-Type": "application/json", "X-Owner-Key": store.get("stOwner") }, body: "{}" });
+    if (r.status === 401) { store.del("stOwner"); throw new Error(T("wrongOwner")); }
+    if (!r.ok) throw new Error(T("serverErr", r.status));
     const d = await r.json();
     $("owTimers").textContent = d.timers.length
-      ? d.timers.map(x => (x.alerted ? "⚠️ " : "⏱️ ") + (x.name || "?") + " – " + (x.beach || "") + ", alert at " + owTime(x.deadline)).join("\n")
-      : "None right now.";
+      ? d.timers.map(x => (x.alerted ? "⚠️ " : "⏱️ ") + (x.name || "?") + " – " + (x.beach || "") + T("owAlertAt", owTime(x.deadline))).join("\n")
+      : T("owNone");
     $("owTimers").style.whiteSpace = "pre-line";
     for (const e of d.log) {
       const row = document.createElement("div"); row.className = "ow";
       const head = document.createElement("div");
       const b = document.createElement("b"); b.textContent = owTime(e.t) + " · " + (e.n || "?");
-      head.append(b, document.createTextNode(" — " + (OW_EV[e.e] || e.e) + (e.m ? " (" + e.m + " min)" : "")));
+      head.append(b, document.createTextNode(" — " + (T("ev")[e.e] || e.e) + (e.m ? " (" + e.m + " " + T("min") + ")" : "")));
       row.appendChild(head);
       const det = document.createElement("div"); det.className = "sub";
       const bits = [];
       if (e.b) bits.push(e.b);
-      if (e.dl && e.e !== "contacts") bits.push("alert time " + owTime(e.dl));
-      if (e.c) bits.push("contacts: " + e.c);
+      if (e.dl && e.e !== "contacts") bits.push(T("alertTime") + owTime(e.dl));
+      if (e.c) bits.push(T("contactsW") + e.c);
       det.textContent = bits.join(" · ");
       if (e.lat != null && e.e !== "contacts") {
         const a = document.createElement("a"); a.href = "https://maps.google.com/?q=" + e.lat + "," + e.lon;
         a.target = "_blank"; a.rel = "noopener"; a.style.color = "var(--accent)";
-        a.textContent = " 📍 map" + (e.acc ? " (±" + e.acc + " m)" : "");
+        a.textContent = T("map") + (e.acc ? " (±" + e.acc + " m)" : "");
         det.appendChild(a);
       }
       row.appendChild(det); $("owLog").appendChild(row);
     }
-    $("owMsg").textContent = d.log.length + " event(s). Entries are deleted automatically after " + d.keepDays + " days.";
+    $("owMsg").textContent = T("owEvents", d.log.length, d.keepDays);
   } catch (e) { $("owMsg").textContent = "❌ " + e.message; }
 }
 </script>
